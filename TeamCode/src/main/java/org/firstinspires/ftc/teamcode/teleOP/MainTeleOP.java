@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.teleOP;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+import org.firstinspires.ftc.teamcode.subsystems.AprilTagDetector;
 import org.firstinspires.ftc.teamcode.subsystems.Drive;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Launcher;
@@ -27,6 +28,7 @@ public class MainTeleOP extends LinearOpMode {
     Windmill windmill;
     Launcher launcher;
     Shovel shovel;
+    AprilTagDetector aprilTagDetector = new AprilTagDetector();
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -35,6 +37,8 @@ public class MainTeleOP extends LinearOpMode {
         windmill = new Windmill(hardwareMap);
         launcher = new Launcher(hardwareMap);
         shovel = new Shovel(hardwareMap);
+
+        aprilTagDetector.init(hardwareMap, telemetry);
         systemState = SystemState.IDLE;
 
         double forward;
@@ -45,6 +49,8 @@ public class MainTeleOP extends LinearOpMode {
         shovel.fold();
 
         while (opModeIsActive()) {
+            aprilTagDetector.update();
+
             forward = gamepad1.left_stick_y;
             strafe = -gamepad1.left_stick_x;
             rotate = -gamepad1.right_stick_x;
