@@ -9,10 +9,27 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 public class Launcher {
 
     DcMotorEx launcher;
+    public static final int IDLE_VELOCITY = 900;
+    public enum VelocityTable {
+        MID_CLOSE(1250),
+        MID_FAR(1295),
+        CANNOT_SHOOT(IDLE_VELOCITY);
 
+        private int velocity;
+
+        public int getVelocity() {
+            return this.velocity;
+        }
+
+        private VelocityTable(int velocity) {
+            this.velocity = velocity;
+        }
+    }
+
+    public VelocityTable velocityTable;
 
     public final int TARGET_VELOCITY = 1250;
-    public final int IDLE_VELOCITY = 900;
+
     private final int TOLERANCE = 20;
 
     private final double F = 13.6070;
@@ -25,6 +42,10 @@ public class Launcher {
 
         //launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(40, 0, 0, 12.5));
         launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(P, 0, 0, F));
+    }
+
+    public void changeVelocity(VelocityTable newVelocity) {
+        velocityTable = newVelocity;
     }
 
     public void idleLauncher() {

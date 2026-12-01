@@ -11,6 +11,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagLibrary;
+import org.firstinspires.ftc.vision.apriltag.AprilTagPoseFtc;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
@@ -58,8 +59,7 @@ public class AprilTagDetector {
                 AprilTagSingleDetection single = (AprilTagSingleDetection) tag;
                 telemetry.addData("tag", single.id);
                 if (single.id == 35) {
-                    telemetry.addData("x of id 35", getPosX(single.id));
-                    telemetry.addData("y of id 35", getPosY(single.id));
+                    telemetry.addData("y 35", getPosY(single.id));
                 }
             }
         }
@@ -112,11 +112,13 @@ public class AprilTagDetector {
         }
 
     }
-    private double getPosX(int id) {return getTagById(id).ftcPose.x;}
-    private double getPosY(int id) {return getTagById(id).ftcPose.y;}
-    private double getPosZ(int id) {return getTagById(id).ftcPose.z;}
-    private double getPosBearing(int id) {return getTagById(id).ftcPose.bearing;}
-    private double getPosRange(int id) {return getTagById(id).ftcPose.range;}
+
+    public AprilTagPoseFtc getPos(int id) {return getTagById(id).ftcPose;}
+    public double getPosX(int id) {return getTagById(id).ftcPose.x;}
+    public double getPosY(int id) {return getTagById(id).ftcPose.y;}
+    public double getPosZ(int id) {return getTagById(id).ftcPose.z;}
+    public double getPosBearing(int id) {return getTagById(id).ftcPose.bearing;}
+    public double getPosRange(int id) {return getTagById(id).ftcPose.range;}
 
 
     public void stop() {

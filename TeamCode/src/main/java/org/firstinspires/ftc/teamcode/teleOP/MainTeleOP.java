@@ -9,10 +9,15 @@ import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Launcher;
 import org.firstinspires.ftc.teamcode.subsystems.Shovel;
 import org.firstinspires.ftc.teamcode.subsystems.Windmill;
+import org.firstinspires.ftc.vision.apriltag.AprilTagPoseFtc;
 
 @TeleOp
 public class MainTeleOP extends LinearOpMode {
 
+    final int NORTH_RED_TAG = 35;
+    final int SOUTH_RED_TAG = 31;
+    final int NORTH_BLUE_TAG = 43;
+    final int SOUTH_BLUE_TAG = 39;
 
     enum SystemState {
         IDLE,
@@ -29,6 +34,11 @@ public class MainTeleOP extends LinearOpMode {
     Launcher launcher;
     Shovel shovel;
     AprilTagDetector aprilTagDetector = new AprilTagDetector();
+
+    AprilTagPoseFtc northRedPos;
+    AprilTagPoseFtc southRedPos;
+    AprilTagPoseFtc northBluePos;
+    AprilTagPoseFtc southBluePos;
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -56,39 +66,39 @@ public class MainTeleOP extends LinearOpMode {
             rotate = -gamepad1.right_stick_x;
             drive.drive(forward, rotate, strafe);
 
-            if (gamepad1.rightBumperWasPressed()) {
-                systemState = SystemState.INTAKE;
-            }
-            if (gamepad1.leftBumperWasPressed()) {
-                systemState = SystemState.SHOOT;
-            }
-            if (gamepad1.bWasPressed()) {
-                systemState = SystemState.IDLE;
-            }
-            if (gamepad1.xWasPressed()) {
-                systemState = SystemState.REVERSE;
+            if (aprilTagDetector.getTagById(NORTH_RED_TAG) != null) {
+                northRedPos = aprilTagDetector.getPos(NORTH_RED_TAG);
+            } else if (aprilTagDetector.getTagById(SOUTH_RED_TAG) != null) {
+                southRedPos = aprilTagDetector.getPos(SOUTH_RED_TAG);
+            } else if (aprilTagDetector.getTagById(NORTH_BLUE_TAG) != null) {
+                northBluePos = aprilTagDetector.getPos(NORTH_BLUE_TAG);
+            } else if (aprilTagDetector.getTagById(SOUTH_BLUE_TAG) != null) {
+                southBluePos = aprilTagDetector.getPos(SOUTH_BLUE_TAG);
             }
 
-            if (gamepad1.rightTriggerWasPressed()) {
-                shovel.toggle();
-            }
-
-            if (gamepad1.yWasPressed()) {
-                windmill.toggleKicker();
-            }
-
+            updateActions();
+            checkShot();
             launcher.idleLauncher();
-
-
             updateState();
 
-            telemetry.addData("launcher current velocity: ", launcher.getVelocity());
-            telemetry.addData("target Velocity: ", launcher.TARGET_VELOCITY);
-            telemetry.addData("is target Velocity: ", launcher.isTargetVelocity());
-            telemetry.addData("shovel Pos: ", shovel.getPosition());
+            telemetry.addData("shooting position", launcher.velocityTable);
+            telemetry.addData("launcher current velocity", launcher.getVelocity());
+            telemetry.addData("target Velocity", launcher.TARGET_VELOCITY);
+            telemetry.addData("is target Velocity", launcher.isTargetVelocity());
+            telemetry.addData("shovel Pos", shovel.getPosition());
             telemetry.update();
         }
 
+    }
+
+    public void checkShot() {
+        if (northRedPos.y < 50 && northRedPos.y > 45) {
+            launcher.changeVelocity(Launcher.VelocityTable.MID_FAR);
+        } else if (northRedPos.y > 42) {
+            launcher.changeVelocity(Launcher.VelocityTable.MID_CLOSE);
+        } else {
+            launcher.changeVelocity(Launcher.VelocityTable.CANNOT_SHOOT);
+        }
     }
 
     public void updateState() {
@@ -121,6 +131,29 @@ public class MainTeleOP extends LinearOpMode {
                 //launcher.stopLauncher();
                 launcher.idleLauncher();
                 break;
+        }
+    }
+
+    public void updateActions() {
+        if (gamepad1.rightBumperWasPressed()) {
+            systemState = SystemState.INTAKE;
+        }
+        if (gamepad1.leftBumperWasPressed()) {
+            systemState = SystemState.SHOOT;
+        }
+        if (gamepad1.bWasPressed()) {
+            systemState = SystemState.IDLE;
+        }
+        if (gamepad1.xWasPressed()) {
+            systemState = SystemState.REVERSE;
+        }
+
+        if (gamepad1.rightTriggerWasPressed()) {
+            shovel.toggle();
+        }
+
+        if (gamepad1.yWasPressed()) {
+            windmill.toggleKicker();
         }
     }
 }
