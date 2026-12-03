@@ -28,7 +28,7 @@ public class Launcher {
 
     public VelocityTable velocityTable;
 
-    public final int TARGET_VELOCITY = 1250;
+    public int target_velocity = 1250;
 
     private final int TOLERANCE = 20;
 
@@ -48,12 +48,16 @@ public class Launcher {
         velocityTable = newVelocity;
     }
 
+    public void updateTargetVelocity() {
+        target_velocity = velocityTable.getVelocity();
+    }
+
     public void idleLauncher() {
         launcher.setVelocity(IDLE_VELOCITY);
     }
 
     public void startLauncher() {
-        launcher.setVelocity(TARGET_VELOCITY);
+        launcher.setVelocity(target_velocity);
     }
 
     public void stopLauncher() {
@@ -61,7 +65,7 @@ public class Launcher {
     }
 
     public boolean isTargetVelocity() {
-        return launcher.getVelocity() >= TARGET_VELOCITY - TOLERANCE;
+        return launcher.getVelocity() >= target_velocity - TOLERANCE;
     }
 
     public double getVelocity() {

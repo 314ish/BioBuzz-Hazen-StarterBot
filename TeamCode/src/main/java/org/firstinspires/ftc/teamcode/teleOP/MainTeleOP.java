@@ -68,22 +68,25 @@ public class MainTeleOP extends LinearOpMode {
 
             if (aprilTagDetector.getTagById(NORTH_RED_TAG) != null) {
                 northRedPos = aprilTagDetector.getPos(NORTH_RED_TAG);
+                checkShot();
             } else if (aprilTagDetector.getTagById(SOUTH_RED_TAG) != null) {
                 southRedPos = aprilTagDetector.getPos(SOUTH_RED_TAG);
+                checkShot();
             } else if (aprilTagDetector.getTagById(NORTH_BLUE_TAG) != null) {
                 northBluePos = aprilTagDetector.getPos(NORTH_BLUE_TAG);
+                checkShot();
             } else if (aprilTagDetector.getTagById(SOUTH_BLUE_TAG) != null) {
                 southBluePos = aprilTagDetector.getPos(SOUTH_BLUE_TAG);
+                checkShot();
             }
 
             updateActions();
-            checkShot();
-            launcher.idleLauncher();
+            launcher.startLauncher();
             updateState();
 
             telemetry.addData("shooting position", launcher.velocityTable);
             telemetry.addData("launcher current velocity", launcher.getVelocity());
-            telemetry.addData("target Velocity", launcher.TARGET_VELOCITY);
+            telemetry.addData("target Velocity", launcher.target_velocity);
             telemetry.addData("is target Velocity", launcher.isTargetVelocity());
             telemetry.addData("shovel Pos", shovel.getPosition());
             telemetry.update();
@@ -92,13 +95,14 @@ public class MainTeleOP extends LinearOpMode {
     }
 
     public void checkShot() {
-        if (northRedPos.y < 50 && northRedPos.y > 45) {
+        if (northRedPos.y < 50 && northRedPos.y > 45) { // TODO: These values need some tweaking
             launcher.changeVelocity(Launcher.VelocityTable.MID_FAR);
-        } else if (northRedPos.y > 42) {
+        } else if (northRedPos.y > 41) {
             launcher.changeVelocity(Launcher.VelocityTable.MID_CLOSE);
         } else {
             launcher.changeVelocity(Launcher.VelocityTable.CANNOT_SHOOT);
         }
+        launcher.updateTargetVelocity();
     }
 
     public void updateState() {
@@ -117,15 +121,15 @@ public class MainTeleOP extends LinearOpMode {
                 //launcher.stopLauncher();
                 launcher.idleLauncher();
                 break;
-            case SHOOT:
-                launcher.startLauncher();
-                if (launcher.isTargetVelocity()) {
-                    windmill.startWindmill();
-                }
-                else {
-                    windmill.stopWindmill();
-                }
-                break;
+//            case SHOOT:
+//                launcher.startLauncher();
+//                if (launcher.isTargetVelocity()) {
+//                    windmill.startWindmill();
+//                }
+//                else {
+//                    windmill.stopWindmill();
+//                }
+//                break;
             case REVERSE:
                 intake.intakeReverse();
                 //launcher.stopLauncher();
@@ -138,8 +142,10 @@ public class MainTeleOP extends LinearOpMode {
         if (gamepad1.rightBumperWasPressed()) {
             systemState = SystemState.INTAKE;
         }
-        if (gamepad1.leftBumperWasPressed()) {
-            systemState = SystemState.SHOOT;
+        if (gamepad1.left_trigger > 0.1) {
+            windmill.startWindmill();
+        } else {
+            windmill.stopWindmill();
         }
         if (gamepad1.bWasPressed()) {
             systemState = SystemState.IDLE;
